@@ -896,11 +896,10 @@ def cmd_serve(args) -> int:
                         batch_tokens=args.batch_tokens, prefix_cache=args.prefix_cache,
                         min_prefix_tokens=args.min_prefix_tokens)
     else:
-        from transformers import AutoTokenizer
-
         from yev.serve.backends import make_backend
         from yev.serve.remote import RemoteEngine
-        tok = AutoTokenizer.from_pretrained(args.base or args.model)
+        from yev.train.tokenizer import load_tokenizer
+        tok = load_tokenizer(args.base or args.model)
         engine = RemoteEngine(tok, make_backend(args.backend, args.engine_url), args.calibration,
                               max_len=args.max_len)
     uvicorn.run(create_app(engine, model_name=args.model_name), host=args.host, port=args.port)

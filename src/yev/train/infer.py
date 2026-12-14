@@ -63,16 +63,17 @@ def letter_logits(model, tokenizer, rows, max_len: int, batch_tokens: int = 1638
 def load(model_dir: str, base: str | None):
     """Tokenizer and eval-mode model: a LoRA adapter dir on top of `base`, or a full model dir."""
     from pathlib import Path
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
+    from yev.train.tokenizer import load_tokenizer
     cuda = torch.cuda.is_available()
     dtype = torch.bfloat16 if cuda else torch.float32
     if (Path(model_dir) / "adapter_config.json").exists():
         if not base:
             raise ValueError(f"{model_dir} is a LoRA adapter; pass --base")
         from peft import PeftModel
-        tok = AutoTokenizer.from_pretrained(base)
+        tok = load_tokenizer(base)
         model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, dtype=dtype), model_dir)
     else:
-        tok = AutoTokenizer.from_pretrained(base or model_dir)
+        tok = load_tokenizer(base or model_dir)
         model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=dtype)
     return tok, model.to("cuda" if cuda else "cpu").eval()
