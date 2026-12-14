@@ -11,6 +11,9 @@ CUDA_ARCH="${CUDA_ARCH:-12.0}"
 QWEN4_REPO=Qwen/Qwen4-35B-A3B
 QWEN4_REV=c93e56b88723044caa5fb44d752795e41f7a0cc8
 QWEN4_DIR="$HOME/models/Qwen4-35B-A3B"
+QWEN4_FP8_REPO=Qwen/Qwen4-35B-A3B-FP8  # the base yev3 trains on: the bf16 one (113.6 GB) does not fit 96 GB to train
+QWEN4_FP8_REV=96ea0a8503cae69ab63ba4710bce595e50d2998e
+QWEN4_FP8_DIR="$HOME/models/Qwen4-35B-A3B-FP8"
 
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
@@ -38,7 +41,8 @@ PY
 uv pip install -e ~/yev
 mkdir -p ~/models
 hf download "$QWEN4_REPO" --revision "$QWEN4_REV" --local-dir "$QWEN4_DIR"
-python - "$QWEN4_DIR" <<'PY'
+hf download "$QWEN4_FP8_REPO" --revision "$QWEN4_FP8_REV" --local-dir "$QWEN4_FP8_DIR"
+for d in "$QWEN4_DIR" "$QWEN4_FP8_DIR"; do python - "$d" <<'PY'
 import sys
 from yev.train.data import letter_token_ids, prompt_ids
 from yev.train.tokenizer import load_tokenizer
@@ -47,6 +51,7 @@ assert type(t).__name__ == "Qwen4Tokenizer", type(t).__name__
 letter_token_ids(t, 10)
 ids = prompt_ids(t, [{"role": "user", "content": "x"}])
 assert t.decode(ids).endswith("<|im_start|>assistant\n<think></think>"), repr(t.decode(ids[-8:]))
-print("qwen4 tokenizer ok")
+print("qwen4 tokenizer ok:", sys.argv[1])
 PY
+done
 echo SETUP_OK

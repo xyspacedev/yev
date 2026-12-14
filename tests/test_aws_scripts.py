@@ -434,6 +434,7 @@ def test_yev3_configs_are_yev2_with_only_the_base_swapped():
     import json
     for suf in ("", "-smoke"):
         y2 = json.loads(open(f"configs/yev2/yev2-qwen36-35b-a3b{suf}.json").read())
-        y3 = json.loads(open(f"configs/yev3/yev3-qwen4-35b-a3b{suf}.json").read())
-        assert {k for k in y2 if y2[k] != y3.get(k)} == {"name", "model_path", "out_dir"} and y2.keys() == y3.keys()
-        assert y3["model_path"].endswith("/Qwen4-35B-A3B") and y3["train_path"].endswith("/stage1c/train.chat.jsonl")
+        for var, base in (("", "/Qwen4-35B-A3B"), ("-fp8", "/Qwen4-35B-A3B-FP8")):
+            y3 = json.loads(open(f"configs/yev3/yev3-qwen4-35b-a3b{var}{suf}.json").read())
+            assert {k for k in y2 if y2[k] != y3.get(k)} == {"name", "model_path", "out_dir"} and y2.keys() == y3.keys()
+            assert y3["model_path"].endswith(base) and y3["train_path"].endswith("/stage1c/train.chat.jsonl")
