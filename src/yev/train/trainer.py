@@ -80,9 +80,10 @@ def require_fast_kernels(cfg) -> None:
 
 
 def _load(cfg):
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
+    from yev.train.tokenizer import load_tokenizer
     require_fast_kernels(cfg)
-    tok = AutoTokenizer.from_pretrained(cfg.model_path)
+    tok = load_tokenizer(cfg.model_path)
     model = AutoModelForCausalLM.from_pretrained(cfg.model_path, dtype=torch.bfloat16 if cfg.bf16 else torch.float32)
     return tok, model
 

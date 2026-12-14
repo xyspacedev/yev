@@ -12,13 +12,14 @@ MULTIMODAL_PREFIX, TEXT_PREFIX = "model.language_model.", "model."
 def export_merged(adapter_dir: str, base: str, out: str, save_tokenizer: bool = True) -> None:
     import torch
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
+    from yev.train.tokenizer import load_tokenizer
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, dtype=dtype), adapter_dir)
     model.merge_and_unload().save_pretrained(out, safe_serialization=True)
     _text_only_names(out)
     if save_tokenizer:
-        AutoTokenizer.from_pretrained(base).save_pretrained(out)
+        load_tokenizer(base).save_pretrained(out)
 
 
 def _rename(key: str) -> str:
