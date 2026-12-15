@@ -1,0 +1,50 @@
+yev3-35b-a3b
+Copyright 2026 Cho Yin Yong
+
+This model (merged weights and LoRA adapter) is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Base model
+----------
+Built on Qwen/Qwen4-35B-A3B-FP8 (the FP8 release of Qwen/Qwen4-35B-A3B) by the Qwen team, licensed under the Apache License, Version 2.0.
+https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8
+
+Training data
+-------------
+The model was trained on data that includes the third-party datasets below, each used under its own licence.
+No dataset content is redistributed in this repository. Rows used in the Stage 1c train split are given in brackets.
+BANKING77 and CLINC150 counts include rows reframed with 7-10 candidate intents and rows embedded in long
+distractor documents.
+
+  VitaminC                       tals/vitaminc                                   CC-BY-SA-3.0          (2,503)
+  WANLI                          alisawuffles/WANLI                              CC-BY-4.0             (1,000)
+  MultiNLI                       nyu-mll/multi_nli                               OANC + CC-BY-SA-3.0   (687)
+  Counterfactual SNLI            sagnikrayc/snli-cf-kaushik                      CC-BY-4.0             (485)
+  negation-dataset (Jina AI)     jinaai/negation-dataset                         Apache-2.0            (328)
+  DynaBench (DynaBenchTrain)     montehoover/DynaBench                           MIT                   (2,500)
+  Aegis 2.0 (NVIDIA)             nvidia/Aegis-AI-Content-Safety-Dataset-2.0      CC-BY-4.0             (1,121)
+  civil_comments                 google/civil_comments                           CC0-1.0               (379)
+  agent-action-safety            karanxa/agent-action-safety-dataset             Apache-2.0            (2,500)
+  eikos-decisions (core)         caiovicentino1/eikos-decisions                  CC-BY-4.0             (1,992)
+  RuleTaker                      tasksource/ruletaker                            Apache-2.0            (508)
+  Banking77                      legacy-datasets/banking77                       CC-BY-4.0             (2,036)
+  CLINC150 (plus)                clinc/clinc_oos                                 CC-BY-3.0             (2,162)
+  fast-decisions (17 configs)    fastino/fast-decisions                          Apache-2.0            (1,508)
+  help-desk-tickets              tasksource/help-desk-tickets                    CC-BY-4.0             (103)
+  IT support tickets             tasksource/it-support-tickets                   CC-BY-4.0             (233)
+  CVSS v3 severity               AgileRLArena/vulnerability-scores-cvss-v3       CC-BY-4.0             (664)
+  GoEmotions (simplified)        google-research-datasets/go_emotions            Apache-2.0            (500)
+  BoolQ                          google/boolq                                    CC-BY-SA-3.0          (520)
+  ARC-Challenge / ARC-Easy       allenai/ai2_arc                                 CC-BY-SA-4.0          (111 / 112)
+  CommonsenseQA                  tau/commonsense_qa                              MIT                   (259)
+  CUAD (The Atticus Project)     theatticusproject/cuad-qa                       CC-BY-4.0             (445)
+  MAUD (The Atticus Project)     theatticusproject/maud                          CC-BY-4.0             (1,006)
+  QASPER (AllenAI)               allenai/qasper                                  CC-BY-4.0             (337)
+
+skill-atlas rows (5,000 distinct rows, plus 856 repeated copies of skill-filing rows) are decisions about public
+agent skills (SKILL.md files) from repositories licensed MIT or Apache-2.0. Per-skill attribution (repository,
+path, licence) is in ATTRIBUTION.json.
+
+The remaining training rows are synthetic: rule-generated rows, and rows whose text was written by Claude Opus 5.5
+for this project (with labels from code for the Stage 1c "planned" families).
+
+The prompt format (system prompt and JSON user turn) is that of TEV (togethercomputer/Tev1-4B-experimental).
