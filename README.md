@@ -21,6 +21,7 @@ logits.
 | yev1-4b | Qwen3.5-4B-Base | `yev-data-long`: 80,730 rows, 101.5M tokens | [choyiny/yev1-4b](https://huggingface.co/choyiny/yev1-4b) |
 | yev0-35b-a3b | Qwen3.6-35B-A3B | `yev-data-short`, the same rows as yev0 | [choyiny/yev0-35b-a3b](https://huggingface.co/choyiny/yev0-35b-a3b) (LoRA adapter) |
 | yev2-35b-a3b | Qwen3.6-35B-A3B | `yev-data-long`, the same rows as yev1 | [choyiny/yev2-35b-a3b](https://huggingface.co/choyiny/yev2-35b-a3b), [FP8](https://huggingface.co/choyiny/yev2-35b-a3b-fp8) |
+| yev3-35b-a3b | Qwen4-35B-A3B (FP8 release) | `yev-data-long`, the same rows as yev1 | [choyiny/yev3-35b-a3b](https://huggingface.co/choyiny/yev3-35b-a3b) (FP8 experts, bf16 elsewhere) |
 
 `yev-data-short` is the `stage0` recipe: short decisions with up to 6 options. `yev-data-long` is the `stage1c` recipe:
 it adds long documents, up to 10 options, agent traces and policy rules.
@@ -76,6 +77,26 @@ sha256).
 - The Jev and open-model columns come from the DecideBench leaderboard and published results, not from runs in this
   repository.
 
+## A newer base: yev3
+
+yev3-35b-a3b repeats yev2 exactly (the same `stage1c` file, recipe and LoRA settings) on Qwen4-35B-A3B. Only the base
+changed. The bf16 base is 113.6 GB and does not fit a 96 GB GPU for training, so the LoRA trained on Qwen's FP8 release
+and was merged into its bf16 layers (`scripts/merge_lora_safetensors.py`); the experts stay FP8.
+
+| | yev2-35b-a3b | yev3-35b-a3b |
+|---|---:|---:|
+| DecideBench v2 (450), accuracy | 88.0 | **90.7** |
+| DecideBench v2, pair accuracy | 78.2 | **82.7** |
+| DecideBench v2, ECE | 0.058 | **0.040** |
+| `stage1c` dev (3,963), accuracy | 96.95 | **98.03** |
+| `stage1c` dev, group accuracy (959) | 93.43 | **96.87** |
+| Position bias, argmax unchanged under shuffles | **98.9** | 98.3 |
+| Training on one RTX PRO 6000 | 7.9 h | 19.2 h |
+
+The newer base adds 2.7 points on DecideBench v2. That is within the ±3-point interval, but the dev sets agree: a
+third fewer errors on `stage1c` dev. It is a smaller step than 4B → 35B (+8.7). Training took 2.4 times as long, mostly
+from the FP8 expert matmuls. DecideBench v1, JevBench and DynaBench were not run.
+
 ## Cost and speed
 
 DecideBench v2 on one NVIDIA RTX PRO 6000 Blackwell (96 GB), vLLM 0.31.0 behind `yev serve`, 4 requests in flight.
@@ -86,10 +107,11 @@ Cost is wall-clock GPU time at $3.36 per hour, divided by decisions.
 | yev1-4b | one 24 GB GPU | 0.28 s | $71 |
 | yev2-35b-a3b (bf16) | one 80 GB GPU | 0.38 s | $95 |
 | yev2-35b-a3b-fp8 | one 48 GB GPU | 0.30 s | $78 |
+| yev3-35b-a3b | one 80 GB GPU | 0.43 s | $114 |
 | Jev (TypeSafe API) | – | 0.33 s | $75 |
 | Clef 27B, self-hosted | one 96 GB GPU (as measured) | 0.93 s | $216 |
 
-The FP8 checkpoint scores 87.6 on DecideBench v2 (bf16: 88.0) and 89.2 on JevBench (bf16: 90.5).
+yev3 ran on a vLLM nightly (`vllm/vllm-openai:qwen4`; 0.35 has no Qwen4 MoE). The FP8 checkpoint scores 87.6 on DecideBench v2 (bf16: 88.0) and 89.2 on JevBench (bf16: 90.5).
 
 ## Install
 
@@ -134,7 +156,8 @@ response examples, limits and error behaviour.
 | Serving | `yev serve` | `src/yev/serve/` |
 
 Training configs: `configs/stage0/lc100.json` (yev0), `configs/stage1/stage1c.json` (yev1),
-`configs/yev2/yev2-qwen36-35b-a3b.json` (yev2) and `configs/yev2/yev0-35b-a3b.json` (yev0-35b-a3b).
+`configs/yev2/yev2-qwen36-35b-a3b.json` (yev2), `configs/yev2/yev0-35b-a3b.json` (yev0-35b-a3b) and
+`configs/yev3/yev3-qwen4-35b-a3b-fp8.json` (yev3).
 Design documents and implementation plans are in `docs/superpowers/`. `scripts/aws/` runs training on a single cloud
 GPU. It reads the host and SSH key from the `YEV_TRAIN_HOST` and `YEV_TRAIN_KEY` environment variables.
 
