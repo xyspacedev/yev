@@ -28,6 +28,23 @@ it adds long documents, up to 10 options, agent traces and policy rules.
 
 All weights are Apache-2.0 (see `LICENSE`). Third-party datasets keep their own licences; each model repo has a `NOTICE`.
 
+### GPU memory
+
+| Model | Precision | Weights | Smallest GPU |
+|---|---|---:|---|
+| yev0-4b | bf16 | 8.4 GB | 24 GB |
+| yev1-4b | bf16 | 8.4 GB | 24 GB |
+| yev0-35b-a3b | bf16 (Qwen3.6-35B-A3B + 0.4 GB adapter) | 72.3 GB | 80 GB |
+| yev0-35b-a3b | FP8 | – | not tested on the FP8 base |
+| yev2-35b-a3b | bf16 | 69.3 GB | 80 GB |
+| yev2-35b-a3b | FP8 ([yev2-35b-a3b-fp8](https://huggingface.co/choyiny/yev2-35b-a3b-fp8)) | 35.8 GB | 48 GB |
+| yev3-35b-a3b | FP8 experts, bf16 elsewhere | 60.2 GB | 80 GB |
+| yev3-35b-a3b | bf16 | – | not released; the bf16 base alone is 113.6 GB |
+
+Weights are the safetensors on Hugging Face. Every model was run on one 96 GB RTX PRO 6000. The smaller GPUs are the
+smallest common size that holds the weights with at least 10 GB left for the KV cache and activations; they have not
+been tested. On an 80 GB GPU, raise vLLM's `--gpu-memory-utilization` from 0.85 to 0.95 for the 35B models.
+
 ## Better data or a better model?
 
 Two training sets and two base models, every combination trained with the same LoRA recipe:
@@ -41,13 +58,13 @@ Qwen3.6-35B-A3B is a mixture-of-experts model with about 3B parameters active pe
 set's own recipe (`stage0` or `stage1c`), with only the base model swapped; yev1 and yev2 use the same file (same
 sha256).
 
-| Benchmark | yev0-4b | yev1-4b | yev0-35b-a3b | yev2-35b-a3b | Jev (TypeSafe, API) | Open model with a result |
-|---|---:|---:|---:|---:|---:|---|
-| DecideBench v2 (450), accuracy | 78.2 | 79.3 | 86.0 | **88.0** | 86.2 | 85.3, Clef 27B (self-hosted) |
-| DecideBench v2, pair accuracy | 60.0 | 62.7 | 74.7 | **78.2** | 72.9 | 72.4, Clef 27B (self-hosted) |
-| DecideBench v1 (400), accuracy | 94.5 | 95.25 | **98.0** | 97.75 | **98.0** | 95.0, imajev-4b |
-| JevBench public (231), accuracy | 78.4 | 82.7 | 87.4 | **90.5** | 86.6 (Jev 1.13.0) | 86.2, Imajev-4B |
-| DynaBench test (543), F1 | 55.7 | 67.5 | **83.7** | 75.9 | – | 73.1, DynaGuard-8B (published) |
+| Benchmark | yev0-4b | yev1-4b | yev0-35b-a3b | yev2-35b-a3b | yev3-35b-a3b | Jev (TypeSafe, API) | Open model with a result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| DecideBench v2 (450), accuracy | 78.2 | 79.3 | 86.0 | 88.0 | **90.7** | 86.2 | 85.3, Clef 27B (self-hosted) |
+| DecideBench v2, pair accuracy | 60.0 | 62.7 | 74.7 | 78.2 | **82.7** | 72.9 | 72.4, Clef 27B (self-hosted) |
+| DecideBench v1 (400), accuracy | 94.5 | 95.25 | **98.0** | 97.75 | **98.0** | **98.0** | 95.0, imajev-4b |
+| JevBench public (231), accuracy | 78.4 | 82.7 | 87.4 | **90.5** | 89.2 | 86.6 (Jev 1.13.0) | 86.2, Imajev-4B |
+| DynaBench test (543), F1 | 55.7 | 67.5 | **83.7** | 75.9 | 76.5 | – | 73.1, DynaGuard-8B (published) |
 
 **The answer: the base model, by a wide margin.**
 
@@ -90,12 +107,16 @@ and was merged into its bf16 layers (`scripts/merge_lora_safetensors.py`); the e
 | DecideBench v2, ECE | 0.058 | **0.040** |
 | `stage1c` dev (3,963), accuracy | 96.95 | **98.03** |
 | `stage1c` dev, group accuracy (959) | 93.43 | **96.87** |
+| DecideBench v1 (400), accuracy | 97.75 | **98.0** |
+| JevBench public (231), accuracy | **90.5** | 89.2 |
+| DynaBench test (543), F1 | 75.9 | **76.5** |
 | Position bias, argmax unchanged under shuffles | **98.9** | 98.3 |
 | Training on one RTX PRO 6000 | 7.9 h | 19.2 h |
 
 The newer base adds 2.7 points on DecideBench v2. That is within the ±3-point interval, but the dev sets agree: a
 third fewer errors on `stage1c` dev. It is a smaller step than 4B → 35B (+8.7). Training took 2.4 times as long, mostly
-from the FP8 expert matmuls. DecideBench v1, JevBench and DynaBench were not run.
+from the FP8 expert matmuls. On the other three benchmarks the two are level: +0.25 on DecideBench v1, −1.3 on
+JevBench (three questions of 231) and +0.6 F1 on DynaBench, all well inside their noise.
 
 ## Cost and speed
 

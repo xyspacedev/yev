@@ -107,6 +107,9 @@ curl -s localhost:8000/v1/systemone -H 'content-type: application/json' -d '{
 | DecideBench v2.0 test, pair accuracy | 78.2 | **82.7** |
 | DecideBench v2.0 test, ECE | 0.058 | **0.040** |
 | DecideBench v2.0 test, release-gating decisions (50) | 52 | **68** |
+| DecideBench v1.0 test (400), accuracy | 97.75 | **98.0** |
+| JevBench public (231), accuracy | **90.5** | 89.2 |
+| DynaBench test (543), F1 | 75.9 | **76.5** |
 
 DecideBench v2.0 test was never inspected or used for training or model selection. The 95% interval on yev3's
 DecideBench v2 accuracy is 87.6–93.3.
@@ -115,7 +118,9 @@ On the DecideBench v2 leaderboard it places 8th among decision models, and 2nd a
 hardware. Release-gating decisions, which every decision model there finds hard, rose from 52% to 68%, level with
 Gemini Decision 1 and behind only Drex Max (74%).
 
-JevBench, DynaBench and DecideBench v1 were not run for yev3.
+On DecideBench v1, JevBench and DynaBench the two models are level; every difference is inside the noise. yev3 scores
+98.0 on DecideBench v1 both with worked examples and zero-shot (pair accuracy 96.0). On DynaBench its precision is 90.3
+and recall 66.3.
 
 **Development set** (3,963 rows, held out from training):
 
